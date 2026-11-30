@@ -1,1 +1,46 @@
+name: Update upgrades data
+
+on:
+  schedule:
+    - cron: "17 3 * * *"   # every day at 03:17 UTC
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and validate upgrades
+        run: |
+          python3 - <<'PY'
+          import json, sys, urllib.request
+          URL = "https://playmetalstorm.com/page-data/upgrades/page-data.json"
+          req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (GreekArrows updater)"})
+          d = json.loads(urllib.request.urlopen(req, timeout=60).read())
+          snap = d["result"]["data"]["cmsSnapshotLocale"]
+          if len(snap["planeUpgrades"]) < 30 or not snap.get("upgradeStatGlossary"):
+              sys.exit("Unexpected data shape - keeping the existing upgrades.json")
+          keep = {k: snap.get(k) for k in ("snapshotId", "version", "upgradeStatGlossary", "planeUpgrades")}
+          out = json.dumps({"result": {"data": {"cmsSnapshotLocale": keep}}}, ensure_ascii=False, separators=(",", ":"))
+          try:
+              old = open("upgrades.json", encoding="utf-8").read()
+          except FileNotFoundError:
+              old = ""
+          if out == old:
+              print("No changes")
+          else:
+              open("upgrades.json", "w", encoding="utf-8").write(out)
+              print("Updated: version", snap.get("version"), "-", len(snap["planeUpgrades"]), "planes")
+          PY
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add upgrades.json
+          git diff --cached --quiet || (git commit -m "Update upgrades data" && git push)
 
