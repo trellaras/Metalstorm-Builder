@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Greek Arrows · Metalstorm Builder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg"></div>
+<header id="top">
+  <button id="back" class="hidden" aria-label="Πίσω">‹</button>
+  <div class="brand">
+    <div class="ga">GREEK ARROWS</div>
+    <div class="motto">ΑΙΕΝ ΥΨΙΚΡΑΤΕΙΝ · METALSTORM BUILDER</div>
+  </div>
+  <button id="lang" aria-label="Language">EN</button>
+  <button id="unit" aria-label="Units">km/h</button>
+</header>
+
+<main id="list-view">
+  <div class="hero">
+    <img src="bg.jpg" alt="Greek Arrows">
+  </div>
+  <div class="filters">
+    <input id="search" type="search" placeholder="Αναζήτηση αεροπλάνου…" autocomplete="off">
+    <div id="roles" class="chips"></div>
+  </div>
+  <div id="saved"></div>
+  <input type="file" id="bimp" accept=".json" hidden>
+  <div id="planes" class="grid"></div>
+  <footer class="foot">Δεδομένα: Official Metalstorm Wiki (metalstorm.wiki.gg) · <span id="count"></span></footer>
+</main>
+
+<main id="detail-view" class="hidden"></main>
+
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
